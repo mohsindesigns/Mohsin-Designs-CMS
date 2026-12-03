@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Loader2, Globe } from "lucide-react";
 import { isServiceVisibleOnPage } from "@/lib/servicesVisibility";
 import { adminApiUrl } from "@/lib/adminApi";
+import { loadAdminContent } from "@/lib/adminContentLoad";
 
 interface PageServicesPickerProps {
   /** This page's own slug - the identifier every service's targetPages is matched against. */
@@ -42,8 +43,7 @@ export default function PageServicesPicker({ pageSlug, compact = false }: PageSe
     // /api/admin/pages) must not block the other, or stop the list from ever leaving its loading
     // state. A combined Promise.all here previously meant one failed fetch left `merged` stuck at
     // null forever - the picker just spun, with no error shown and no catalog data either.
-    const loadCatalog = fetch(adminApiUrl(`/api/content?t=${Date.now()}`), { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    const loadCatalog = loadAdminContent()
       .then(
         (json): MergedService[] =>
           (Array.isArray(json?.services?.services) ? json.services.services : [])

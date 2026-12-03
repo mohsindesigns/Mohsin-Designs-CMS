@@ -17,6 +17,7 @@ import SchemaEditor from "@/components/admin/SchemaEditor";
 import VideoTestimonialsEditor from "./VideoTestimonialsEditor";
 import { resolveSelectedProjects, toProjectList } from "@/lib/galleryProjects";
 import { adminApiUrl } from "@/lib/adminApi";
+import { loadAdminContent } from "@/lib/adminContentLoad";
 
 const RichTextEditor = dynamic(() => import("@/components/admin/RichTextEditor"), { ssr: false });
 
@@ -96,8 +97,7 @@ function StaleSelectionNotice({ selected, onCleanUp }: { selected: any[]; onClea
 
   useEffect(() => {
     let alive = true;
-    fetch(adminApiUrl("/api/content"), { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+    loadAdminContent()
       .then((d) => {
         if (alive) setCatalog(toProjectList(d?.portfolio?.projects));
       })

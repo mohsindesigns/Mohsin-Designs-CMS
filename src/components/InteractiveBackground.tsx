@@ -1,8 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 export default function InteractiveBackground() {
+  // The dashboard covers this layer entirely, but its blurred animated blobs and the full-screen
+  // masks repainted on every mousemove still cost GPU time on every frame - pure lag for admins.
+  const isAdmin = usePathname()?.startsWith("/admin");
+  return isAdmin ? null : <InteractiveBackgroundLayer />;
+}
+
+function InteractiveBackgroundLayer() {
   const containerRef = useRef<HTMLDivElement>(null);
   const rafId = useRef<number | null>(null);
 
