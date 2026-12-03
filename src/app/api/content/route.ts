@@ -76,12 +76,43 @@ export async function PUT(req: NextRequest) {
       : (Array.isArray(existingData.services) ? existingData.services : (existingData.globalServices || []));
 
     let finalData: any;
+    let patchedServices: any[] | null = null;
 
     if (sanitizedBody.section === 'services') {
       // Granular update EXCLUSIVELY from the Dedicated Services Manager (/admin/services)
-      const incomingList = Array.isArray(sanitizedBody.services?.services) 
-        ? sanitizedBody.services.services 
-        : (Array.isArray(sanitizedBody.services) ? sanitizedBody.services : (sanitizedBody.globalServices || []));
+      let incomingList: any[];
+      const patch = sanitizedBody.patch;
+      if (patch && typeof patch === 'object') {
+        // Per-item patch: apply only the services this save changed onto the LIVE list, so another
+        // tab's edits to other services survive and the client never re-uploads the whole catalog.
+        const keyOf = (x: any) => String(x?.id || x?.slug);
+        const upserts: any[] = Array.isArray(patch.upsert) ? patch.upsert.filter((x: any) => x && (x.id || x.slug)) : [];
+        const removed = new Set<string>(Array.isArray(patch.remove) ? patch.remove.map(String) : []);
+        const upsertByKey = new Map(upserts.map((x: any) => [keyOf(x), x]));
+        incomingList = existingServicesList
+          .filter((x: any) => !removed.has(keyOf(x)))
+          .map((x: any) => upsertByKey.get(keyOf(x)) ?? x);
+        const present = new Set(incomingList.map(keyOf));
+        for (const x of upserts) if (!present.has(keyOf(x)) && !removed.has(keyOf(x))) incomingList.push(x);
+
+        const changed = new Set(upserts.map(keyOf));
+        const bySlug = new Map<string, any>();
+        for (const s of incomingList) {
+          if (s?.isTrashed || !s?.slug) continue;
+          const other = bySlug.get(s.slug);
+          if (other && (changed.has(keyOf(s)) || changed.has(keyOf(other)))) {
+            return NextResponse.json({
+              error: `Slug "${s.slug}" is used by both "${other.title}" and "${s.title}". Pick a different slug.`
+            }, { status: 409 });
+          }
+          if (!other) bySlug.set(s.slug, s);
+        }
+        patchedServices = incomingList;
+      } else {
+        incomingList = Array.isArray(sanitizedBody.services?.services)
+          ? sanitizedBody.services.services
+          : (Array.isArray(sanitizedBody.services) ? sanitizedBody.services : (sanitizedBody.globalServices || []));
+      }
       
       // CRITICAL ACCIDENTAL-WIPEOUT SHIELD:
       // If incoming array is empty but DB has existing services, reject unless explicitly confirmed
@@ -284,7 +315,7 @@ export async function PUT(req: NextRequest) {
       console.warn('Revalidation warning:', revalErr);
     }
 
-    return NextResponse.json({ success: true, result });
+    return NextResponse.json(patchedServices ? { success: true, result, services: patchedServices } : { success: true, result });
   } catch (error: any) {
     console.error('Content update error:', error);
     return NextResponse.json({ error: 'Internal Server Error', details: error.message }, { status: 500 });

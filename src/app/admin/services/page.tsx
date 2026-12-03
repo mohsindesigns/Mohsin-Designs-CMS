@@ -509,74 +509,35 @@ export default function ServicesAdminPage() {
   }, [form.title]);
 
   const saveToDb = async (newServicesIn: any[], keepEditingIdx?: number, updatedForm?: any) => {
-    let newServices = newServicesIn;
     setSaving(true);
-    // Stale-tab protection: the array this tab holds may be older than the DB (another tab or a seed
-    // script saved meanwhile) and the API replaces the whole array. Re-read the live list and 3-way
-    // merge per service: entries this tab did not change keep the live version; entries it changed win.
-    try {
-      const liveRes = await fetch(adminApiUrl(`/api/content?t=${Date.now()}`), { cache: "no-store" });
-      if (liveRes.ok) {
-        const liveJson = await liveRes.json();
-        const live: any[] = Array.isArray(liveJson?.services?.services) ? liveJson.services.services : [];
-        const keyOf = (x: any) => String(x?.id || x?.slug);
-        const j = (x: any) => JSON.stringify(x ?? null);
-        const base = new Map(services.map((x: any) => [keyOf(x), j(x)]));
-        const liveMap = new Map(live.map((x: any) => [keyOf(x), x]));
-        const mine = new Set(newServicesIn.map(keyOf));
-        const changed = new Set<string>();
-        const merged = newServicesIn.flatMap((x: any) => {
-          const k = keyOf(x);
-          const unchangedHere = base.has(k) && base.get(k) === j(x);
-          // unchanged here but gone from live = deleted elsewhere; the length guard avoids a mass drop on an empty read
-          if (unchangedHere) return liveMap.has(k) ? [liveMap.get(k)] : (live.length > 0 ? [] : [x]);
-          changed.add(k);
-          return [x];
-        });
-        // services added elsewhere since this tab loaded must survive
-        live.forEach((x: any) => { if (!mine.has(keyOf(x)) && !base.has(keyOf(x))) merged.push(x); });
-        const seen = new Map<string, any>();
-        for (const s of merged) {
-          if (s?.isTrashed || !s?.slug) continue;
-          if (seen.has(s.slug)) {
-            const other = seen.get(s.slug);
-            // pre-existing duplicates this save did not touch must not block unrelated saves
-            if (changed.has(keyOf(s)) || changed.has(keyOf(other))) {
-              setSaving(false);
-              alert(`Slug "${s.slug}" is now used by both "${other.title}" and "${s.title}" (another tab saved meanwhile). Reload and pick a different slug.`);
-              return;
-            }
-            continue;
-          }
-          seen.set(s.slug, s);
-        }
-        newServices = merged;
-        if (keepEditingIdx !== undefined && updatedForm) {
-          const fk = keyOf(updatedForm);
-          const i = merged.findIndex((s: any) => keyOf(s) === fk);
-          if (i !== -1) keepEditingIdx = i;
-        }
-      }
-    } catch { /* offline/DB hiccup: fall back to saving what we have */ }
-    const prevServicesObj = (typeof data?.services === 'object' && !Array.isArray(data?.services)) ? data.services : {};
-    // Only the services list: spreading the whole content doc would re-sync stale portfolio/galleryPage into page records.
-    const body = {
-      section: "services",
-      services: {
-        ...prevServicesObj,
-        services: newServices
-      },
-      globalServices: newServices
-    };
-    const updatedData = { ...data, ...body };
+    // Send only what this save changed; the server applies it onto the LIVE list, so another tab's
+    // edits to other services survive (stale-tab protection) without re-uploading the whole catalog.
+    const keyOf = (x: any) => String(x?.id || x?.slug);
+    const j = (x: any) => JSON.stringify(x ?? null);
+    const base = new Map(services.map((x: any) => [keyOf(x), j(x)]));
+    const nextKeys = new Set(newServicesIn.map(keyOf));
+    const upsert = newServicesIn.filter((x: any) => base.get(keyOf(x)) !== j(x));
+    const remove = services.map(keyOf).filter((k: string) => !nextKeys.has(k));
+    if (upsert.length === 0 && remove.length === 0) {
+      setSaving(false);
+      if (keepEditingIdx === undefined) setIsEditing(null);
+      return;
+    }
     try {
       const res = await fetch(adminApiUrl("/api/content"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        body: JSON.stringify({ section: "services", patch: { upsert, remove } })
       });
-      if (res.ok) {
-        setData(updatedData);
+      const result = await res.json().catch(() => ({}));
+      if (res.ok && Array.isArray(result.services)) {
+        const newServices: any[] = result.services;
+        if (keepEditingIdx !== undefined && updatedForm) {
+          const i = newServices.findIndex((s: any) => keyOf(s) === keyOf(updatedForm));
+          if (i !== -1) keepEditingIdx = i;
+        }
+        const prevServicesObj = (typeof data?.services === 'object' && !Array.isArray(data?.services)) ? data.services : {};
+        setData({ ...data, services: { ...prevServicesObj, services: newServices }, globalServices: newServices });
         setServices(newServices);
         setMessage("Service updated.");
         setTimeout(() => setMessage(""), 3000);
@@ -589,7 +550,8 @@ export default function ServicesAdminPage() {
           setIsEditing(null);
         }
       } else {
-        setMessage("Error saving changes.");
+        setMessage(result?.error || "Error saving changes.");
+        if (res.status === 409 && result?.error) alert(result.error);
       }
     } catch {
       setMessage("Error saving changes.");

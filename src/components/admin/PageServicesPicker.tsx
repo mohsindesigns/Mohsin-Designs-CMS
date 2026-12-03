@@ -117,13 +117,14 @@ export default function PageServicesPicker({ pageSlug, compact = false }: PageSe
     if (!liveRes.ok) throw new Error("couldn't read live catalog");
     const liveJson = await liveRes.json();
     const liveList: any[] = Array.isArray(liveJson?.services?.services) ? liveJson.services.services : [];
-    const liveService = liveList.find((x: any) => x.slug === s.slug) || s;
+    const liveService = liveList.find((x: any) => x.slug === s.slug);
+    if (!liveService) throw new Error("service no longer exists");
     const targets = nextTargetsFor({ ...s, targetPages: Array.isArray(liveService.targetPages) ? liveService.targetPages : [] });
-    const newList = liveList.map((x: any) => (x.slug === s.slug ? { ...x, targetPages: targets } : x));
+    // Only this one service is sent; the server applies it onto the live list.
     const res = await fetch(adminApiUrl("/api/content"), {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "services", services: { services: newList }, globalServices: newList }),
+      body: JSON.stringify({ section: "services", patch: { upsert: [{ ...liveService, targetPages: targets }] } }),
     });
     if (!res.ok) throw new Error("save failed");
   };
