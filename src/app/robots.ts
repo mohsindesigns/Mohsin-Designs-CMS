@@ -16,32 +16,28 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     };
   }
 
-  // AI bots and assistants - explicitly allowed
-  const aiBots = [
+  // SEO and AI crawlers - explicitly allowed everywhere except Cloudflare's /cdn-cgi/
+  const namedBots = [
+    'AhrefsBot',
+    'AhrefsSiteAudit',
     'GPTBot',
     'ChatGPT-User',
     'OAI-SearchBot',
-    'CCBot',
-    'anthropic-ai',
     'ClaudeBot',
     'Claude-Web',
     'PerplexityBot',
     'Perplexity-User',
     'Google-Extended',
     'GoogleOther',
-    'Amazonbot',
     'Applebot',
     'Applebot-Extended',
     'Bytespider',
-    'FacebookBot',
     'Meta-ExternalAgent',
     'Meta-ExternalFetcher',
-    'yandex',
   ];
 
   return {
     rules: [
-      ...aiBots.map((userAgent) => ({ userAgent, allow: '/' })),
       {
         userAgent: '*',
         allow: ['/', '/_next/image'],
@@ -55,6 +51,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
           '/tag/',
         ],
       },
+      ...namedBots.map((userAgent) => ({ userAgent, allow: '/', disallow: '/cdn-cgi/' })),
     ],
     sitemap: `${BASE_URL}/sitemap.xml`,
   };
