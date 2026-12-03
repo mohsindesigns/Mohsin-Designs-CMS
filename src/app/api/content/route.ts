@@ -31,7 +31,13 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Could not verify session. Please retry.' }, { status: 503 });
       }
     }
-    return NextResponse.json(session ? content.data : sanitizePublicContent(content.data));
+    if (session) {
+      // globalServices is a byte-for-byte mirror of services.services (~770 KB). Every admin reader
+      // prefers services.services, so drop the mirror and halve what each editor downloads and parses.
+      const { globalServices, ...adminData } = content.data as any;
+      return NextResponse.json(Array.isArray((content.data as any)?.services?.services) ? adminData : content.data);
+    }
+    return NextResponse.json(sanitizePublicContent(content.data));
   } catch (error: any) {
     console.error('Content fetch error (falling back to contentDefaults):', error);
     return NextResponse.json(contentDefaults, { status: 503, headers: { 'X-Content-Fallback': '1' } });
