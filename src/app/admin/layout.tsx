@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "@/components/ui/Link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionGlobalConfig } from "framer-motion";
 import {
   LayoutDashboard, FileText, Briefcase, Star,
   CircleHelp, ImageIcon, Phone, Settings, LogOut,
@@ -47,6 +47,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const cleanPath = (pathname || "").replace(/\/+$/, "");
   const isPublicPath = cleanPath === "/admin/login" || cleanPath === "/admin/forgot-password" || cleanPath.startsWith("/admin/reset-password");
+
+  // Admin pages and editor tabs used fade/slide transitions; with AnimatePresence mode="wait" each
+  // tab click waited ~0.3s (exit, then enter) before the next tab appeared. Skip every animation
+  // while the dashboard is mounted (set during render so first-mount animations are skipped too),
+  // and restore it for the public site on the way out.
+  if (typeof window !== "undefined") MotionGlobalConfig.skipAnimations = true;
+  useEffect(() => () => { MotionGlobalConfig.skipAnimations = false; }, []);
 
   // The dashboard is theme-independent: the public site's `dark` class on <html> (set from the
   // visitor's localStorage preference) flips ~60 `.dark ...` rules and every shadcn CSS variable,
@@ -129,8 +136,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [pathname, isPublicPath, cleanPath, sessionRetry]);
 
   if (isPublicPath) return <>{children}</>;
-  if (loading) return <div className="h-screen flex items-center justify-center bg-[#f0f0f1]"><Loader2 className="w-6 h-6 animate-spin text-[#2271b1]" /></div>;
-  if (!user && sessionError && !cleanPath.startsWith("/admin/login")) {
+  if (!loading && !user && sessionError && !cleanPath.startsWith("/admin/login")) {
     return (
       <div className="h-screen flex flex-col items-center justify-center gap-3 bg-[#f0f0f1] text-[#1d2327] text-[14px]">
         <p>Could not verify your session.</p>
@@ -143,7 +149,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
     );
   }
-  if (!user) return null;
+  // The page mounts (hidden) while the session check is in flight, so its own data requests run in
+  // parallel with /api/admin/me instead of after it. Children keep the same tree position in both
+  // states so they are not remounted when the session resolves.
+  const ready = !loading && !!user;
 
   const filteredNav = navItems.filter(item => {
     if (item.module === 'dashboard') return true;
@@ -153,7 +162,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="flex flex-col h-screen bg-[#f0f0f1] overflow-hidden antialiased">
+      {!ready && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#f0f0f1]">
+          <Loader2 className="w-6 h-6 animate-spin text-[#2271b1]" />
+        </div>
+      )}
       {/* Top Bar */}
+      {ready ? (
       <header className="flex items-center justify-between px-2 h-10 bg-[#1d2327] text-[#c3c4c7] text-[13px] z-[60] flex-shrink-0 shadow-[0_1px_0_rgba(255,255,255,0.05)] select-none">
          <div className="flex items-center h-full">
             <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden hover:bg-[#2c3338] px-3 h-full"><Menu className="w-4 h-4" /></button>
@@ -175,10 +190,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
          </div>
       </header>
+      ) : null}
 
       <div className="flex-1 flex overflow-hidden">
-        <Sidebar user={user} navItems={filteredNav} onClose={() => setMobileOpen(false)} isMobile={mobileOpen} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-8 relative select-text">
+        {ready ? <Sidebar user={user} navItems={filteredNav} onClose={() => setMobileOpen(false)} isMobile={mobileOpen} /> : null}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-8 relative select-text" style={ready ? undefined : { visibility: "hidden" }}>
            <AnimatePresence mode="wait">
              <motion.div key={pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
                {children}
