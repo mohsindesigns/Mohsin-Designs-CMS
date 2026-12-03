@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Image as ImageIcon, Upload, Search, X, Edit3, Link as LinkIcon, RefreshCw, Plus } from "lucide-react";
 import MediaSelector from "./MediaSelector";
+import { thumbUrl } from "@/lib/mediaThumb";
 
 interface ImageFieldProps {
   label?: string;
@@ -55,7 +56,7 @@ export default function ImageField({
         {resolvedValue ? (
           <div className="w-full space-y-4">
             <div className="relative border border-[#c3c4c7] bg-white p-2 shadow-sm inline-block mx-auto max-w-full">
-              <img src={resolvedValue} alt={resolvedAlt} className="max-h-[200px] object-contain block mx-auto" />
+              <img src={thumbUrl(resolvedValue, 600)} loading="lazy" decoding="async" alt={resolvedAlt} className="max-h-[200px] object-contain block mx-auto" />
             </div>
             
             <div className="flex flex-wrap gap-2 justify-center">

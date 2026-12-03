@@ -7,6 +7,7 @@ import {
   Image as ImageIcon, Plus, Info
 } from "lucide-react";
 import { adminApiUrl } from "@/lib/adminApi";
+import { thumbUrl } from "@/lib/mediaThumb";
 
 interface MediaSelectorProps {
   onSelect: (item: any) => void;
@@ -186,7 +187,9 @@ export default function MediaSelector({ onSelect, onClose, title = "Select Asset
                           />
                         ) : (
                           <img
-                            src={item.url}
+                            src={thumbUrl(item.url, 400)}
+                            loading="lazy"
+                            decoding="async"
                             alt={item.alt || item.name}
                             className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${
                               selectedItem && String(selectedItem._id) === String(item._id) ? "opacity-90" : ""
@@ -256,7 +259,7 @@ export default function MediaSelector({ onSelect, onClose, title = "Select Asset
                     {isVideoItem(selectedItem) ? (
                       <video src={selectedItem.url} controls className="w-full h-full object-contain" />
                     ) : (
-                      <img src={selectedItem.url} alt="" className="w-full h-full object-contain" />
+                      <img src={thumbUrl(selectedItem.url, 800)} decoding="async" alt="" className="w-full h-full object-contain" />
                     )}
                   </div>
                   <div className="space-y-1">

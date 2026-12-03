@@ -9,6 +9,7 @@ import {
   Download, ExternalLink, Info, FileText, Calendar, HardDrive, Plus, RefreshCw, Filter
 } from "lucide-react";
 import { adminApiUrl } from "@/lib/adminApi";
+import { thumbUrl } from "@/lib/mediaThumb";
 
 export default function MediaDashboard() {
   const [media, setMedia] = useState<any[]>([]);
@@ -175,7 +176,7 @@ export default function MediaDashboard() {
                    {item.type?.startsWith('video/') ? (
                      <video src={item.url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
                    ) : (
-                     <img src={item.url} className="w-full h-full object-cover" alt={item.alt} />
+                     <img src={thumbUrl(item.url, 400)} loading="lazy" decoding="async" className="w-full h-full object-cover" alt={item.alt} />
                    )}
                    {selectedIds.includes(item._id) && (
                      <div className="absolute top-1 right-1 bg-[#2271b1] text-white p-0.5 rounded-sm">
@@ -206,7 +207,7 @@ export default function MediaDashboard() {
                                 {item.type?.startsWith('video/') ? (
                                   <video src={item.url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
                                 ) : (
-                                  <img src={item.url} className="w-full h-full object-cover" />
+                                  <img src={thumbUrl(item.url, 120)} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                                 )}
                              </div>
                              <div>
@@ -250,7 +251,7 @@ export default function MediaDashboard() {
                     {editingItem.type?.startsWith('video/') ? (
                       <video src={editingItem.url} controls preload="metadata" className="max-w-full max-h-full object-contain shadow-md" />
                     ) : (
-                      <img src={editingItem.url} className="max-w-full max-h-full object-contain shadow-md" />
+                      <img src={thumbUrl(editingItem.url, 1600)} decoding="async" className="max-w-full max-h-full object-contain shadow-md" />
                     )}
                  </div>
 
