@@ -1,10 +1,14 @@
 "use client";
 
-import Navbar from "./Navbar";
-import Footer from "./Footer";
-import PageTransition from "./PageTransition";
+import dynamic from "next/dynamic";
 // import ChatWidget from "./ChatWidget";
 import { usePathname } from "next/navigation";
+
+// Loaded on demand so admin routes (which never render the public shell) don't download the
+// navbar, footer, framer-motion and the full icon set. Public pages still server-render them.
+const Navbar = dynamic(() => import("./Navbar"));
+const Footer = dynamic(() => import("./Footer"));
+const PageTransition = dynamic(() => import("./PageTransition"));
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

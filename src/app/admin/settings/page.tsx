@@ -4,7 +4,12 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Save, Loader2, Settings, LayoutTemplate, Type, Image as ImageIcon, ChevronRight, Globe, Mail, Phone, MapPin, Share2, Plus, Trash2, List, ExternalLink, Search, Check, X, Upload, ChevronUp, ChevronDown, RefreshCw } from "lucide-react";
 import Link from "@/components/ui/Link";
-import * as LucideIcons from "lucide-react";
+import {
+  Home, Info, Briefcase, Shield, Star, Award, Hammer, Construction, Wind, Sun, Cloud, Zap, Layers, Box, Package,
+  Facebook, Instagram, Twitter, Linkedin, Youtube, Github, Calendar, Clock, User, Users, Camera, Image as ImagePickIcon, Video,
+  FileText, File as FileIcon, ShieldCheck, Trophy, CreditCard, Layout, Menu, ArrowRight, Map as MapIcon, Truck, HardHat, Ruler, Paintbrush,
+  HelpCircle,
+} from "lucide-react";
 import ImageField from "@/components/admin/ImageField";
 import LocationsMenuEditor from "@/components/admin/LocationsMenuEditor";
 import { adminApiUrl } from "@/lib/adminApi";
@@ -23,11 +28,19 @@ const COMMON_ICONS = [
   "ArrowRight", "ChevronRight", "Search", "Map", "Truck", "HardHat", "Ruler", "Paintbrush"
 ];
 
+// Only the icons this picker offers - importing all of lucide-react added ~640 KB to the page.
+const ICON_COMPONENTS: Record<string, any> = {
+  Home, Info, Briefcase, Phone, Mail, MapPin, Shield, Star, Check, Award, Hammer, Construction, Wind, Sun, Cloud,
+  Zap, Layers, Box, Package, Facebook, Instagram, Twitter, Linkedin, Youtube, Github, Globe, Calendar, Clock, User,
+  Users, Camera, Image: ImagePickIcon, Video, FileText, File: FileIcon, ShieldCheck, Trophy, CreditCard, Settings, Layout,
+  Menu, ExternalLink, ArrowRight, ChevronRight, Search, Map: MapIcon, Truck, HardHat, Ruler, Paintbrush,
+};
+
 function IconPicker({ value, onChange }: { value: string, onChange: (val: string) => void }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const filteredIcons = COMMON_ICONS.filter(icon => icon.toLowerCase().includes(search.toLowerCase()));
-  const CurrentIcon = (LucideIcons as any)[value] || LucideIcons.HelpCircle;
+  const CurrentIcon = ICON_COMPONENTS[value] || HelpCircle;
 
   return (
     <div className="relative inline-block">
@@ -40,7 +53,7 @@ function IconPicker({ value, onChange }: { value: string, onChange: (val: string
           <input type="text" placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full border border-[#8c8f94] px-2 py-1 text-[13px] rounded-[3px] mb-2 outline-none focus:border-[#2271b1]" autoFocus />
           <div className="grid grid-cols-6 gap-1 max-h-48 overflow-y-auto">
             {filteredIcons.map(iconName => {
-              const Icon = (LucideIcons as any)[iconName];
+              const Icon = ICON_COMPONENTS[iconName];
               return (
                 <button key={iconName} onClick={() => { onChange(iconName); setOpen(false); }} className={`p-1.5 rounded hover:bg-[#f0f0f1] ${value === iconName ? "bg-[#2271b1] text-white" : "text-[#50575e]"}`}>
                   {Icon && <Icon className="w-4 h-4" />}

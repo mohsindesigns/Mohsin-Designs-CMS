@@ -1,7 +1,23 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import * as LucideIcons from "lucide-react";
+import { useState, useMemo, useEffect } from "react";
+import { ChevronDown, Search } from "lucide-react";
+
+// The full icon set (~640 KB) is fetched in the background after mount instead of being bundled
+// into every editor, so editors open without parsing 1,400 icons they may never need.
+let iconsModule: any = null;
+let iconsPromise: Promise<any> | null = null;
+function loadIcons() {
+  if (!iconsPromise) iconsPromise = import("lucide-react").then((m) => (iconsModule = m));
+  return iconsPromise;
+}
+function useLucideIcons() {
+  const [icons, setIcons] = useState<any>(iconsModule);
+  useEffect(() => {
+    if (!icons) loadIcons().then(setIcons).catch(() => {});
+  }, [icons]);
+  return icons;
+}
 
 /**
  * ULTRA-MINIMAL RESILIENCY VERSION
@@ -29,16 +45,19 @@ const SafeIcon = ({ icon: IconComp, className, ...props }: any) => {
   }
 };
 
-const ICON_NAMES = Array.from(new Set(Object.keys(LucideIcons).filter(
-  (key) => {
-    const item = (LucideIcons as any)[key];
-    if (!item || key === "default" || !/^[A-Z]/.test(key)) return false;
-    
-    // Ensure it's a valid React component
-    return typeof item === "function" || 
-           (typeof item === "object" && item !== null && (item as any).$$typeof);
+let iconNamesCache: string[] | null = null;
+function getIconNames(LucideIcons: any): string[] {
+  if (!iconNamesCache) {
+    iconNamesCache = Array.from(new Set(Object.keys(LucideIcons).filter((key) => {
+      const item = LucideIcons[key];
+      if (!item || key === "default" || !/^[A-Z]/.test(key)) return false;
+      // Ensure it's a valid React component
+      return typeof item === "function" ||
+             (typeof item === "object" && item !== null && (item as any).$$typeof);
+    }))).sort();
   }
-))).sort();
+  return iconNamesCache;
+}
 
 export default function IconSelector({ 
   value, 
@@ -53,17 +72,21 @@ export default function IconSelector({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const LucideIcons = useLucideIcons();
 
   const filteredIcons = useMemo(() => {
-    const limit = 100; 
-    if (!search) return ICON_NAMES.slice(0, limit); 
-    return ICON_NAMES.filter(name => 
+    if (!LucideIcons) return [];
+    const names = getIconNames(LucideIcons);
+    const limit = 100;
+    if (!search) return names.slice(0, limit);
+    return names.filter(name =>
       name.toLowerCase().includes(search.toLowerCase())
     ).slice(0, limit);
-  }, [search]);
+  }, [search, LucideIcons]);
 
   const resolveIcon = (iconName: string) => {
     const icons = LucideIcons as any;
+    if (!icons) return null;
     if (iconName && icons[iconName]) return icons[iconName];
     
     const fallbacks: Record<string, string> = {
@@ -84,8 +107,8 @@ export default function IconSelector({
   };
 
   const SelectedIconComp = resolveIcon(value);
-  const ChevronDownIcon = (LucideIcons as any)["ChevronDown"];
-  const SearchIcon = (LucideIcons as any)["Search"];
+  const ChevronDownIcon = ChevronDown;
+  const SearchIcon = Search;
 
   return (
     <div className="space-y-1 relative">
@@ -130,6 +153,9 @@ export default function IconSelector({
               </div>
 
               <div className="max-h-[220px] overflow-y-auto p-2 grid grid-cols-4 sm:grid-cols-5 gap-1.5 custom-scrollbar">
+                {!LucideIcons && (
+                  <div className="col-span-4 sm:col-span-5 text-center text-xs text-[#8c8f94] py-4">Loading icons…</div>
+                )}
                 {filteredIcons.map((name) => {
                   const IconComp = (LucideIcons as any)[name];
                   const isSelected = value === name;
@@ -157,7 +183,7 @@ export default function IconSelector({
                     </button>
                   );
                 })}
-                {filteredIcons.length === 0 && (
+                {LucideIcons && filteredIcons.length === 0 && (
                   <div className="col-span-4 sm:col-span-5 text-center text-xs text-[#8c8f94] py-4">
                     No icons found for &quot;{search}&quot;
                   </div>
