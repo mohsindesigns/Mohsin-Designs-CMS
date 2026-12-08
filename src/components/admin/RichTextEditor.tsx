@@ -76,6 +76,10 @@ export default function RichTextEditor({
   const [mounted, setMounted] = useState(false);
   const [showOverview, setShowOverview] = useState(false);
   const [isHtmlMode, setIsHtmlMode] = useState(false);
+  // The toolbar is sticky (it stays pinned while scrolling long content). Its height is tracked so the
+  // structure panel can stick just below it and the caret is never scrolled in underneath it.
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const [toolbarHeight, setToolbarHeight] = useState(0);
 
   const rawContent = content !== undefined ? content : value;
 
@@ -128,6 +132,11 @@ export default function RichTextEditor({
         class:
           "prose prose-sm max-w-none focus:outline-none min-h-[200px] px-4 py-3 text-[14px] text-[#1d2327] bg-white",
       },
+      // When ProseMirror scrolls the caret into view (typing, arrow keys, jumping to a heading), leave room
+      // for the sticky toolbar instead of parking the caret underneath it. Getters, so the live height is
+      // used (the toolbar wraps onto more rows on narrow screens).
+      scrollThreshold: { get top() { return toolbarRef.current?.offsetHeight ?? 0; }, right: 0, bottom: 0, left: 0 },
+      scrollMargin: { get top() { return (toolbarRef.current?.offsetHeight ?? 0) + 5; }, right: 5, bottom: 5, left: 5 },
     },
   });
 
@@ -139,6 +148,17 @@ export default function RichTextEditor({
       editor.commands.setContent(normalized, { emitUpdate: false });
     }
   }, [content, editor]);
+
+  // Measure the toolbar once it renders (after the editor exists) and whenever it re-wraps.
+  useEffect(() => {
+    const el = toolbarRef.current;
+    if (!el) return;
+    const measure = () => setToolbarHeight(el.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mounted, editor]);
 
   if (!mounted || !editor) return null;
 
@@ -180,12 +200,18 @@ export default function RichTextEditor({
         </button>
       </div>
 
-      <div 
-        style={{ display: isHtmlMode ? "none" : "block" }} 
-        className="border border-[#c3c4c7] rounded-sm bg-white overflow-hidden focus-within:border-[#2271b1] focus-within:ring-1 focus-within:ring-[#2271b1] transition-all"
+      {/* overflow-clip, not overflow-hidden: it still clips to the rounded corners, but it is not a scroll
+          container, so the sticky toolbar sticks to the page scroll instead of to this box. */}
+      <div
+        style={{ display: isHtmlMode ? "none" : "block" }}
+        className="border border-[#c3c4c7] rounded-sm bg-white overflow-clip focus-within:border-[#2271b1] focus-within:ring-1 focus-within:ring-[#2271b1] transition-all"
       >
-        {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-1 p-1 border-b border-[#c3c4c7] bg-[#f6f7f7]">
+        {/* Toolbar: sticky, so it stays in view while scrolling long content (it stops at the end of the
+            editor). z-[5]: above the editor content, below dropdowns (z-10 and up) and modals. */}
+        <div
+          ref={toolbarRef}
+          className="sticky top-0 z-[5] flex flex-wrap items-center gap-1 p-1 border-b border-[#c3c4c7] bg-[#f6f7f7]"
+        >
           <div className="flex items-center gap-0.5 pr-2 mr-2 border-r border-[#dcdcde]">
             <MenuButton
               title="Heading 1"
@@ -332,48 +358,51 @@ export default function RichTextEditor({
 
           {showOverview && (
             <div className="w-56 bg-[#f6f7f7] flex-shrink-0 flex flex-col">
-              <div className="p-3 border-b border-[#dcdcde] bg-white sticky top-0 z-10 flex justify-between items-center">
-                <span className="font-bold text-[11px] text-[#646970] uppercase tracking-wider">
-                  Structure
-                </span>
-                <div className="text-[10px] text-[#8c8f94] font-medium">
-                  {editor.state.doc.textContent.length} chars
+              {/* Header + list stick just below the sticky toolbar, so the outline stays in view on long content. */}
+              <div className="sticky" style={{ top: toolbarHeight }}>
+                <div className="p-3 border-b border-[#dcdcde] bg-white flex justify-between items-center">
+                  <span className="font-bold text-[11px] text-[#646970] uppercase tracking-wider">
+                    Structure
+                  </span>
+                  <div className="text-[10px] text-[#8c8f94] font-medium">
+                    {editor.state.doc.textContent.length} chars
+                  </div>
                 </div>
-              </div>
-              <div className="p-3 overflow-y-auto max-h-[300px] space-y-1">
-                {(() => {
-                  const headings: { id: string; level: number; pos: number; text: string }[] = [];
-                  editor.state.doc.descendants((node, pos) => {
-                    if (node.type.name === "heading") {
-                      headings.push({
-                        id: `h-${pos}`,
-                        level: node.attrs.level,
-                        pos,
-                        text: node.textContent,
-                      });
-                    }
-                  });
-                  if (headings.length === 0)
-                    return (
-                      <div className="text-[12px] text-[#8c8f94] italic">No headings.</div>
-                    );
-                  return headings.map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        editor.chain().focus().setTextSelection(item.pos).run();
-                      }}
-                      className="w-full text-left flex items-center gap-1.5 p-1 rounded hover:bg-[#e6f0fa] transition-colors"
-                    >
-                      <span className="text-[9px] font-bold bg-[#d2e3f7] text-[#2271b1] px-1 py-0.5 rounded">
-                        H{item.level}
-                      </span>
-                      <span className="text-[12px] text-[#1d2327] truncate">
-                        {item.text || "Empty"}
-                      </span>
-                    </button>
-                  ));
-                })()}
+                <div className="p-3 overflow-y-auto max-h-[300px] space-y-1">
+                  {(() => {
+                    const headings: { id: string; level: number; pos: number; text: string }[] = [];
+                    editor.state.doc.descendants((node, pos) => {
+                      if (node.type.name === "heading") {
+                        headings.push({
+                          id: `h-${pos}`,
+                          level: node.attrs.level,
+                          pos,
+                          text: node.textContent,
+                        });
+                      }
+                    });
+                    if (headings.length === 0)
+                      return (
+                        <div className="text-[12px] text-[#8c8f94] italic">No headings.</div>
+                      );
+                    return headings.map((item) => (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          editor.chain().focus().setTextSelection(item.pos).run();
+                        }}
+                        className="w-full text-left flex items-center gap-1.5 p-1 rounded hover:bg-[#e6f0fa] transition-colors"
+                      >
+                        <span className="text-[9px] font-bold bg-[#d2e3f7] text-[#2271b1] px-1 py-0.5 rounded">
+                          H{item.level}
+                        </span>
+                        <span className="text-[12px] text-[#1d2327] truncate">
+                          {item.text || "Empty"}
+                        </span>
+                      </button>
+                    ));
+                  })()}
+                </div>
               </div>
             </div>
           )}

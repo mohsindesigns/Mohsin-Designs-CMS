@@ -439,8 +439,9 @@ export default function BlogPostEditor({ id, initialData }: BlogPostEditorProps)
             )}
           </div>
 
-          {/* Editor Tabs */}
-          <div className="bg-white border border-[#c3c4c7] shadow-sm overflow-hidden">
+          {/* Editor Tabs. overflow-clip, not overflow-hidden: hidden would make this box a scroll container and
+              stop the content editor's toolbar from sticking while scrolling long posts. */}
+          <div className="bg-white border border-[#c3c4c7] shadow-sm overflow-clip">
             <div className="flex border-b border-[#f0f0f1] bg-[#f6f7f7]">
               <button
                 type="button"
