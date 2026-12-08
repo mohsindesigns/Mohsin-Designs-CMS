@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   try {
     await connectToDatabase();
     const body = await req.json();
-    const { username, email, password, roleId } = body;
+    const { username, email, password, roleId, displayName, jobTitle } = body;
 
     const existing = await User.findOne({ $or: [{ username }, { email }] });
     if (existing) {
@@ -51,7 +51,9 @@ export async function POST(req: NextRequest) {
       email,
       password, // Will be hashed by pre-save hook
       role: roleId,
-      status: 'active'
+      status: 'active',
+      displayName: String(displayName || '').trim().slice(0, 80),
+      jobTitle: String(jobTitle || '').trim().slice(0, 80)
     });
 
     await recordActivity({

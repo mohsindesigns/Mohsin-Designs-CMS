@@ -14,6 +14,7 @@ import {
 
 import connectToDatabase from "@/lib/mongodb";
 import Page from "@/models/Page";
+import User from "@/models/User";
 import ReadingProgress from "@/components/blogs/ReadingProgress";
 import ShareButton from "@/components/blogs/ShareButton";
 import PageInlineFaqs from "@/components/PageInlineFaqs";
@@ -115,6 +116,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const BLOG_PAGE_SLUGS = ["blogs", "/blogs", "blog", "/blog"];
 
+/** The user a post is credited to. `author` is Mixed: newer posts store the User id, older ones a plain
+ *  username string. Display name wins, then the username; an unknown id gives "" (box hidden). */
+async function resolvePostAuthor(author: any): Promise<{ name: string; jobTitle: string }> {
+  if (!author) return { name: "", jobTitle: "" };
+  const asText = typeof author === "object" ? String(author._id ?? author) : String(author);
+  const isId = /^[0-9a-fA-F]{24}$/.test(asText);
+  try {
+    const user: any = await (isId ? User.findById(asText) : User.findOne({ username: asText }))
+      .select("username displayName jobTitle")
+      .lean();
+    if (user) return { name: String(user.displayName || user.username || "").trim(), jobTitle: String(user.jobTitle || "").trim() };
+  } catch (err) {
+    console.error("resolvePostAuthor failed:", err);
+  }
+  return { name: isId ? "" : asText.trim(), jobTitle: "" };
+}
+
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   await connectToDatabase();
@@ -175,16 +193,17 @@ export default async function BlogPostPage({ params }: Props) {
     title: blogPageData.relatedSection?.title || "Related Articles & Guides"
   };
 
-  // Author box (Blog Editor > Detail Page tab). Deliberately NOT the CMS login username: the old code
-  // tried to read a name off an un-populated author id, so it always showed the hardcoded fallback.
+  // Author box: the post is credited to the user who published it (Dashboard > Users > Display name /
+  // Job title; the username when no display name is set). Blog Editor > Detail Page only sets the small
+  // label and whether the box shows at all.
   const authorSource = blogPageData.authorBox || {};
-  const authorEnabled = authorSource.enabled !== false;
+  const postAuthor = await resolvePostAuthor((post as any).author);
   const authorInfo = {
     label: authorSource.label || "Article Strategist",
-    name: String(authorSource.name || "Mohsin"),
-    role: String(authorSource.role ?? "Founder & Creative Director"),
-    avatar: typeof authorSource.avatar === "string" ? authorSource.avatar.trim() : ""
+    name: postAuthor.name,
+    role: postAuthor.jobTitle
   };
+  const authorEnabled = authorSource.enabled !== false && !!authorInfo.name;
 
   // 2. Related articles (same category/tag first, then newest)
   const relatedPosts = await getRelatedCards(post, 3);
@@ -378,17 +397,6 @@ export default async function BlogPostPage({ params }: Props) {
             {/* Author Attribution Card */}
             {authorEnabled && (
               <div className="flex flex-col min-[400px]:flex-row items-center gap-5 mb-12 p-6 min-[400px]:p-8 bg-brand-zinc-50 dark:bg-zinc-900/60 border border-brand-zinc-200 dark:border-white/10 rounded-2xl min-[400px]:rounded-3xl">
-                {authorInfo.avatar && (
-                  <div className="relative">
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-xl border-2 border-brand-blue dark:border-brand-yellow">
-                      <img
-                        src={authorInfo.avatar}
-                        alt={authorInfo.name}
-                        className="w-full h-full object-cover object-top"
-                      />
-                    </div>
-                  </div>
-                )}
                 <div>
                   {authorInfo.label && (
                     <span className="text-[10px] font-mono font-black uppercase tracking-[0.2em] text-brand-blue dark:text-brand-yellow mb-1 block">

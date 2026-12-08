@@ -55,10 +55,7 @@ const DEFAULT_BLOG_DATA = {
   },
   authorBox: {
     enabled: true,
-    label: "Article Strategist",
-    name: "Mohsin",
-    role: "Founder & Creative Director",
-    avatar: ""
+    label: "Article Strategist"
   },
   detailCtaBanner: {
     eyebrow: "READY TO ACCELERATE?",
@@ -603,7 +600,7 @@ export default function BlogEditor({ pageId, data, setData, seo, setSeo }: { pag
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#1d2327]">Author Box</h3>
                   <p className="text-[11px] text-[#646970]">
-                    The byline card at the top of every article. It is the same for all articles (it does not use the CMS login name).
+                    The byline card at the top of every article. It shows the user who published the post: set each person's Display name and Job title under Users.
                   </p>
                 </div>
                 <SectionToggle
@@ -623,32 +620,7 @@ export default function BlogEditor({ pageId, data, setData, seo, setSeo }: { pag
                     placeholder="Article Strategist"
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#50575e]">Name</label>
-                  <input
-                    type="text"
-                    value={blog.authorBox?.name ?? ""}
-                    onChange={(e) => updateBlog(prev => ({ ...prev, authorBox: { ...(prev.authorBox || {}), name: e.target.value } }))}
-                    className="w-full border border-[#8c8f94] px-2.5 py-1.5 text-xs rounded-[3px] bg-white"
-                    placeholder="Mohsin"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#50575e]">Role</label>
-                  <input
-                    type="text"
-                    value={blog.authorBox?.role ?? ""}
-                    onChange={(e) => updateBlog(prev => ({ ...prev, authorBox: { ...(prev.authorBox || {}), role: e.target.value } }))}
-                    className="w-full border border-[#8c8f94] px-2.5 py-1.5 text-xs rounded-[3px] bg-white"
-                    placeholder="Founder & Creative Director"
-                  />
-                </div>
               </div>
-              <ImageField
-                label="Author Photo (optional)"
-                value={blog.authorBox?.avatar || ""}
-                onChange={(url) => updateBlog(prev => ({ ...prev, authorBox: { ...(prev.authorBox || {}), avatar: url } }))}
-              />
             </div>
 
             {/* Sidebar Consultation CTA Box */}

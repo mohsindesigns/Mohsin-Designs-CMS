@@ -8,6 +8,9 @@ const UserSchema = new mongoose.Schema({
   password: { type: String, required: true },
   role: { type: mongoose.Schema.Types.ObjectId, ref: 'Role', required: true },
   status: { type: String, enum: ['active', 'inactive'], default: 'active' },
+  // Shown as the author on the blog posts this user publishes (the username is the fallback).
+  displayName: { type: String, trim: true, maxlength: 80, default: '' },
+  jobTitle: { type: String, trim: true, maxlength: 80, default: '' },
   lastLogin: { type: Date },
   customPermissions: { type: mongoose.Schema.Types.Mixed, default: null }, // Optional override per user
   resetPasswordToken: { type: String },

@@ -18,7 +18,7 @@ export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState<any>(null);
-  const [form, setForm] = useState({ username: "", email: "", password: "", roleId: "", status: "active" });
+  const [form, setForm] = useState({ username: "", email: "", password: "", roleId: "", status: "active", displayName: "", jobTitle: "" });
   const [showPass, setShowPass] = useState(false);
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export default function UsersPage() {
       if (res.ok) {
         setShowModal(false);
         fetchData();
-        setForm({ username: "", email: "", password: "", roleId: roles[0]?._id, status: "active" });
+        setForm({ username: "", email: "", password: "", roleId: roles[0]?._id, status: "active", displayName: "", jobTitle: "" });
       } else {
         const err = await res.json();
         alert(err.error || "Save failed");
@@ -121,7 +121,7 @@ export default function UsersPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-[23px] font-normal text-[#1d2327] font-serif">Users</h1>
         <button 
-          onClick={() => { setEditingUser(null); setForm({ username: "", email: "", password: "", roleId: roles[0]?._id, status: "active" }); setShowModal(true); }}
+          onClick={() => { setEditingUser(null); setForm({ username: "", email: "", password: "", roleId: roles[0]?._id, status: "active", displayName: "", jobTitle: "" }); setShowModal(true); }}
           className="bg-[#2271b1] text-white px-3 py-1 text-[13px] rounded-[3px] hover:bg-[#135e96] transition-colors flex items-center gap-2"
         >
           <Plus className="w-4 h-4" /> Add New User
@@ -183,8 +183,9 @@ export default function UsersPage() {
                 <td className="py-3 px-3">
                   <div className="flex flex-col">
                     <span className="text-[14px] font-bold text-[#2271b1]">{u.username}</span>
+                    {u.displayName && <span className="block text-[12px] text-[#646970]">{u.displayName}{u.jobTitle ? ` · ${u.jobTitle}` : ""}</span>}
                     <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity mt-1">
-                      <button onClick={() => { setEditingUser(u); setForm({ ...u, roleId: u.role?._id, password: "" }); setShowModal(true); }} className="text-[#2271b1] text-[12px] hover:underline">Edit</button>
+                      <button onClick={() => { setEditingUser(u); setForm({ ...u, roleId: u.role?._id, password: "", displayName: u.displayName || "", jobTitle: u.jobTitle || "" }); setShowModal(true); }} className="text-[#2271b1] text-[12px] hover:underline">Edit</button>
                       <span className="text-[#c3c4c7] text-[12px]">|</span>
                       <button onClick={() => handleDelete(u._id)} className="text-[#d63638] text-[12px] hover:underline">Delete</button>
                     </div>

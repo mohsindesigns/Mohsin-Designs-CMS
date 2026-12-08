@@ -154,6 +154,17 @@ function buildDisplayRows(
   return rows;
 }
 
+/**
+ * Site pages that are not Page documents but that people look for here. Terms and Privacy are edited
+ * on Admin > Legal Pages, so they are listed pinned at the top and only link there. They stay out of
+ * `pages` / `displayRows`, so they are never selectable, trashable or duplicable and the counts stay
+ * page-document counts.
+ */
+const BUILT_IN_PAGES = [
+  { key: "terms", title: "Terms & Conditions", path: "/terms/", editHref: "/admin/legal/?tab=terms", keywords: "terms of service legal" },
+  { key: "privacy", title: "Privacy Policy", path: "/privacy/", editHref: "/admin/legal/?tab=privacy", keywords: "privacy policy legal" },
+];
+
 export default function PagesDashboard() {
   const [pages, setPages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -625,6 +636,13 @@ export default function PagesDashboard() {
     return buildDisplayRows(filteredPages, expandedIds, search.trim().length > 0);
   }, [filteredPages, expandedIds, search]);
 
+  // Built-in rows: always live, so shown under All and Published only, and only when they match the search.
+  const builtInRows = useMemo(() => {
+    if (filter !== "all" && filter !== "published") return [];
+    const q = search.toLowerCase();
+    return BUILT_IN_PAGES.filter((b) => `${b.title} ${b.path} ${b.keywords}`.toLowerCase().includes(q));
+  }, [filter, search]);
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -793,12 +811,54 @@ export default function PagesDashboard() {
             </tr>
           </thead>
           <tbody className="text-[13px] text-[#2c3338]">
-            {displayRows.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="py-6 px-4 text-[#50575e]">
-                  No pages found.
+            {/* Built-in pages (pinned): Edit opens Admin > Legal Pages; no checkbox, Trash or Duplicate */}
+            {builtInRows.map((b, idx) => (
+              <tr
+                key={`builtin-${b.key}`}
+                className={`border-b border-[#f0f0f1] group ${
+                  idx % 2 === 0 ? "bg-[#f9f9f9]" : "bg-white"
+                } hover:bg-[#f0f0f1] transition-colors`}
+              >
+                <td className="py-3 px-3 align-top" />
+                <td className="py-3 px-3 align-top">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <strong className="text-[#2271b1] text-[14px]">
+                      <Link href={b.editHref} className="hover:underline">
+                        {b.title}
+                      </Link>
+                    </strong>
+                    <span
+                      title="Built-in page, edited under Legal Pages. It can't be trashed, duplicated or bulk-edited."
+                      className="text-[10px] font-bold uppercase tracking-wider border rounded-sm px-1 py-px text-[#2271b1] border-[#c5d9ed]"
+                    >
+                      Built-in
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 mt-1 sm:opacity-0 group-hover:opacity-100 transition-opacity flex-wrap">
+                    <Link href={b.editHref} className="text-[#2271b1] hover:underline text-[12px]">
+                      Edit
+                    </Link>
+                    <span className="text-[#a7aaad]">|</span>
+                    <Link href={b.path} target="_blank" className="text-[#2271b1] hover:underline text-[12px]">
+                      View
+                    </Link>
+                  </div>
                 </td>
+                <td className="py-3 px-3 align-top text-[#50575e]">Legal Page</td>
+                <td className="py-3 px-3 align-top">
+                  <span className="font-semibold text-[#00a32a]">Published</span>
+                </td>
+                <td className="py-3 px-3 align-top text-[#50575e]">—</td>
               </tr>
+            ))}
+            {displayRows.length === 0 ? (
+              builtInRows.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-6 px-4 text-[#50575e]">
+                    No pages found.
+                  </td>
+                </tr>
+              ) : null
             ) : (
               displayRows.map(({ page, depth, hasChildren, childCount, isExpanded }, idx) => {
                 const isSelected = selectedIds.includes(page._id);
@@ -807,7 +867,7 @@ export default function PagesDashboard() {
                   <tr
                     key={page._id}
                     className={`border-b border-[#f0f0f1] group ${
-                      idx % 2 === 0 ? "bg-[#f9f9f9]" : "bg-white"
+                      (idx + builtInRows.length) % 2 === 0 ? "bg-[#f9f9f9]" : "bg-white"
                     } hover:bg-[#f0f0f1] transition-colors`}
                   >
                     {/* Checkbox */}

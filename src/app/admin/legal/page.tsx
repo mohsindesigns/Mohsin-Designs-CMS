@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ExternalLink, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { adminApiUrl } from "@/lib/adminApi";
 import { BASE_URL } from "@/lib/constants";
@@ -66,12 +67,24 @@ function Box({ title, actions, children }: { title: string; actions?: ReactNode;
   );
 }
 
+// useSearchParams() needs a Suspense boundary, or the production build can't prerender this page.
 export default function LegalPagesAdmin() {
+  return (
+    <Suspense fallback={<div className="flex h-screen items-center justify-center text-[#646970] font-serif">Loading...</div>}>
+      <LegalPagesEditor />
+    </Suspense>
+  );
+}
+
+function LegalPagesEditor() {
+  // ?tab=terms / ?tab=privacy (the links in Pages > All Pages) opens that tab.
+  const searchParams = useSearchParams();
+  const requestedTab = KINDS.find((k) => k === searchParams.get("tab")) ?? null;
   const [pages, setPages] = useState<PerKind<LegalPageData> | null>(null);
   // Editor state as last loaded/saved (unsaved-changes marker) and the stored block as last read (conflict check).
   const [savedJson, setSavedJson] = useState<PerKind<string>>({ terms: "", privacy: "" });
   const [storedJson, setStoredJson] = useState<PerKind<string>>({ terms: "", privacy: "" });
-  const [active, setActive] = useState<LegalPageKind>("terms");
+  const [active, setActive] = useState<LegalPageKind>(requestedTab ?? "terms");
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
@@ -82,6 +95,11 @@ export default function LegalPagesAdmin() {
     setToast({ type, msg });
     setTimeout(() => setToast(null), type === "err" ? 6000 : 3000);
   };
+
+  // Follow a ?tab= change while this screen is already open (the tab buttons themselves don't touch the URL).
+  useEffect(() => {
+    if (requestedTab) setActive(requestedTab);
+  }, [requestedTab]);
 
   useEffect(() => {
     fetch(adminApiUrl("/api/content"), { cache: "no-store" })

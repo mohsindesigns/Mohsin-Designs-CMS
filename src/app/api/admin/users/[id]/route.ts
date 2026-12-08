@@ -17,7 +17,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   try {
     await connectToDatabase();
     const body = await req.json();
-    const { username, email, password, roleId, status } = body;
+    const { username, email, password, roleId, status, displayName, jobTitle } = body;
 
     const user = await User.findById(id);
     if (!user) {
@@ -30,6 +30,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     user.email = email || user.email;
     user.role = roleId || user.role;
     user.status = status || user.status;
+    // Blog byline fields: an empty string clears them (the username is then shown).
+    if (typeof displayName === 'string') user.displayName = displayName.trim().slice(0, 80);
+    if (typeof jobTitle === 'string') user.jobTitle = jobTitle.trim().slice(0, 80);
     if (password) user.password = password;
     const bumped = !!(password || user.status !== before.status || user.role.toString() !== before.roleId);
     if (bumped) {
