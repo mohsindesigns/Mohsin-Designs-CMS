@@ -7,7 +7,7 @@ import { motion, AnimatePresence, MotionGlobalConfig } from "framer-motion";
 import {
   LayoutDashboard, FileText, Briefcase, Star,
   CircleHelp, ImageIcon, Phone, Settings, LogOut,
-  Shield, Menu, X, Globe, Folder, Code2, ExternalLink, User, Plus, ChevronDown, Loader2, Scale
+  Shield, Menu, X, Globe, Folder, Code2, ExternalLink, User, Plus, ChevronDown, Loader2, Scale, Bot
 } from "lucide-react";
 import { adminApiUrl } from "@/lib/adminApi";
 
@@ -33,6 +33,10 @@ const navItems = [
   { label: "Submissions", href: "/admin/submissions", icon: Phone, module: 'submissions' },
   { label: "Users",       href: "/admin/users",       icon: User, module: 'users', sub: [{label: "All Users", href: "/admin/users"}, {label: "Add User", href: "/admin/users"}, {label: "Roles", href: "/admin/roles"}] },
   { label: "Activity Logs", href: "/admin/activity-logs",      icon: FileText, module: 'logs' },
+  { label: "SEO Files",   href: "/admin/seo-files",  icon: Bot, module: 'seo', sub: [
+    {label: "robots.txt", href: "/admin/seo-files?tab=robots"},
+    {label: "llms.txt", href: "/admin/seo-files?tab=llms"}
+  ] },
   { label: "Scripts",     href: "/admin/scripts",    icon: Code2, module: 'settings' },
   { label: "Settings",    href: "/admin/settings",   icon: Settings, module: 'settings' },
 ];
