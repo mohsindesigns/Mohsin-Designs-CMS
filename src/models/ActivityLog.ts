@@ -26,5 +26,7 @@ ActivityLogSchema.pre('save', async function() {
 ActivityLogSchema.index({ timestamp: -1 });
 ActivityLogSchema.index({ action: 1, timestamp: -1 });
 ActivityLogSchema.index({ user: 1, timestamp: -1 });
+// Per-IP login throttling counts recent LOGIN_FAILURE rows by IP.
+ActivityLogSchema.index({ action: 1, ip: 1, timestamp: -1 });
 
 export default mongoose.models.ActivityLog || mongoose.model('ActivityLog', ActivityLogSchema);

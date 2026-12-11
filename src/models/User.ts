@@ -16,6 +16,9 @@ const UserSchema = new mongoose.Schema({
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
   tokenVersion: { type: Number, default: 0 },
+  // Brute-force protection: consecutive wrong passwords, and the time the account is locked until.
+  failedLoginAttempts: { type: Number, default: 0 },
+  lockUntil: { type: Date },
 }, { timestamps: true });
 
 // Hash password before saving

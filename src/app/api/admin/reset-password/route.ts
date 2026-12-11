@@ -31,6 +31,9 @@ export async function POST(req: Request) {
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     user.tokenVersion = (user.tokenVersion || 0) + 1;
+    // A successful reset proves ownership, so it also lifts any brute-force lockout.
+    user.failedLoginAttempts = 0;
+    user.lockUntil = undefined;
     await user.save();
 
     return NextResponse.json({ success: true, message: 'Password has been reset successfully' });
