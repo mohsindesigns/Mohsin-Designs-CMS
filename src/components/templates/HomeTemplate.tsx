@@ -147,7 +147,8 @@ export default function HomeTemplate({ pageData, params }: { pageData?: any; par
   const pickedProjects = toProjectList(content.portfolio?.projects);
   let portfolioData: any = undefined;
   if (pickedProjects.length > 0 && masterProjects.length > 0) {
-    const { resolved } = resolveSelectedProjects(pickedProjects, masterProjects);
+    // Filter-tab assignments are per page (ticked in this page's Work tab), so they come from the picks.
+    const { resolved } = resolveSelectedProjects(pickedProjects, masterProjects, ['categories']);
     portfolioData = { ...(contextPortfolio || {}), projects: resolved.length > 0 ? resolved : masterProjects.slice(0, 8) };
   } else if (pickedProjects.length > 0 && Array.isArray(content.masterProjects)) {
     // Catalog injected but empty: every picked project has been deleted.

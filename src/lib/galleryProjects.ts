@@ -59,8 +59,18 @@ const lower = (v: any) => clean(typeof v === "string" ? v : v == null ? "" : Str
  * Matching order: stable id (_id / id / slug) -> title -> cover image (so a renamed project still matches by
  * picture, and a catalog that gained ids later still matches copies that were taken before). Duplicates collapse.
  * With no catalog available (empty/unloaded) nothing can be verified, so the copies are kept as-is.
+ *
+ * `keepFromSelection` lists fields that belong to the PAGE rather than the project, and so are
+ * taken from the selected copy instead of the catalog entry (only when the copy has them as an
+ * array). Home's Work tab uses it for `categories`: its filter tabs are defined per page, and
+ * the "Assigned Projects for this Filter" ticks are saved on the page's copies, so replacing
+ * them with the catalog's tags made every tab except "All Work" render empty.
  */
-export function resolveSelectedProjects(selected: any[], catalog: any[]): { resolved: any[]; stale: any[] } {
+export function resolveSelectedProjects(
+  selected: any[],
+  catalog: any[],
+  keepFromSelection: string[] = []
+): { resolved: any[]; stale: any[] } {
   const sel = toProjectList(selected);
   const cat = toProjectList(catalog);
   if (cat.length === 0) return { resolved: sel, stale: [] };
@@ -100,7 +110,11 @@ export function resolveSelectedProjects(selected: any[], catalog: any[]): { reso
       stale.push(s);
     } else if (!used.has(idx)) {
       used.add(idx);
-      resolved.push(cat[idx]);
+      const overrides: Record<string, any> = {};
+      for (const field of keepFromSelection) {
+        if (Array.isArray(s[field])) overrides[field] = s[field];
+      }
+      resolved.push(Object.keys(overrides).length > 0 ? { ...cat[idx], ...overrides } : cat[idx]);
     }
   }
   return { resolved, stale };
