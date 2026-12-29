@@ -154,7 +154,7 @@ export default function BlogTemplate({
     titleLine2: rawData.ctaBanner?.titleLine2 || "Together.",
     description: rawData.ctaBanner?.description || "Schedule a free 30-minute technical audit. We'll diagnose bottlenecks in your existing presence and map out a concrete blueprint for compounding growth.",
     ctaPrimary: resolveButton(rawData.ctaBanner?.ctaPrimary, "Book Strategy Session", "/contact-us"),
-    ctaSecondary: resolveButton(rawData.ctaBanner?.ctaSecondary, "Watch Showreel", "/portfolio/"),
+    ctaSecondary: resolveButton(rawData.ctaBanner?.ctaSecondary, "Watch Showreel", "/gallery"),
     portraitSrc: rawData.ctaBanner?.portraitSrc || "",
     portraitAlt: rawData.ctaBanner?.portraitAlt || "Mohsin Designs Lead Architect"
   };
@@ -194,56 +194,14 @@ export default function BlogTemplate({
     return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   }, [activePosts]);
 
-  // Search: the cards only carry title + categories, so this used to miss every article whose
-  // match was in its excerpt / body / tags (and any multi-word query not typed exactly as in the
-  // title). Now each word is matched on its own, locally for instant feedback, and the server
-  // (/api/blogs/search/) searches the full article text; a card shows if either matches.
-  const trimmedQuery = query.trim();
-  const queryTerms = useMemo(
-    (): string[] => trimmedQuery.toLowerCase().split(/\s+/).filter(Boolean),
-    [trimmedQuery]
-  );
-  const [serverHits, setServerHits] = useState<{ q: string; ids: Set<string> } | null>(null);
-  const [searching, setSearching] = useState(false);
-
-  useEffect(() => {
-    if (trimmedQuery.length < 2 || trimmedQuery.length > 100) {
-      setSearching(false);
-      return;
-    }
-    const controller = new AbortController();
-    setSearching(true);
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/blogs/search/?q=${encodeURIComponent(trimmedQuery)}`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        const data = await res.json();
-        const ids: string[] = Array.isArray(data?.ids) ? data.ids.map(String) : [];
-        setServerHits({ q: trimmedQuery, ids: new Set(ids) });
-      } catch {
-        // Aborted or failed: keep the local (title / category) matches only.
-      } finally {
-        if (!controller.signal.aborted) setSearching(false);
-      }
-    }, 250);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [trimmedQuery]);
-
   const filteredPosts: Card[] = useMemo((): Card[] => {
-    const serverIds = serverHits && serverHits.q === trimmedQuery ? serverHits.ids : null;
+    const q = query.trim().toLowerCase();
     return activePosts.filter((p: Card) => {
       if (activeCategory !== "all" && !p.categories.some((c: CardCategory) => c.slug === activeCategory)) return false;
-      if (queryTerms.length === 0) return true;
-      if (serverIds?.has(p.id)) return true;
-      const haystack = `${p.title} ${p.categories.map((c: CardCategory) => c.name).join(" ")}`.toLowerCase();
-      return queryTerms.every((t: string) => haystack.includes(t));
+      if (!q) return true;
+      return p.title.toLowerCase().includes(q) || p.categories.some((c: CardCategory) => c.name.toLowerCase().includes(q));
     });
-  }, [activePosts, activeCategory, queryTerms, serverHits, trimmedQuery]);
+  }, [activePosts, activeCategory, query]);
 
   const showToolbar = activePosts.length > 1 && (categoryChips.length > 1 || activePosts.length > postsPerPage);
   const isFiltering = activeCategory !== "all" || query.trim() !== "";
@@ -450,7 +408,7 @@ export default function BlogTemplate({
             </div>
           )}
           <p className="sr-only" role="status" aria-live="polite">
-            {isFiltering && !searching ? `${filteredPosts.length} article${filteredPosts.length === 1 ? "" : "s"} found` : ""}
+            {isFiltering ? `${filteredPosts.length} article${filteredPosts.length === 1 ? "" : "s"} found` : ""}
           </p>
 
           <AnimatePresence mode="wait">
@@ -526,7 +484,7 @@ export default function BlogTemplate({
             <div className="text-center py-20 bg-zinc-50 dark:bg-zinc-900/40 rounded-[28px] border border-dashed border-brand-zinc-300 dark:border-white/10">
               <BookOpen className="w-10 h-10 text-brand-zinc-400 mx-auto mb-3" />
               <p className="text-lg font-bold text-brand-dark dark:text-white">
-                {isFiltering ? (searching ? "Searching articles..." : "No matching articles") : "No articles published yet"}
+                {isFiltering ? "No matching articles" : "No articles published yet"}
               </p>
               <p className="text-sm text-brand-zinc-500 dark:text-zinc-400 max-w-sm mx-auto mt-1">
                 {isFiltering

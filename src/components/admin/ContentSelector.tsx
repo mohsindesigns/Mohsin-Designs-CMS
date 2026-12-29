@@ -5,7 +5,6 @@ import { Search, Check, Loader2, Image as ImageIcon, ChevronUp, ChevronDown, X }
 import { motion } from "framer-motion";
 import { adminApiUrl } from "@/lib/adminApi";
 import { loadAdminContent } from "@/lib/adminContentLoad";
-import { itemMatchesSearch } from "@/lib/adminItemSearch";
 
 interface ContentSelectorProps {
   type: "services" | "projects" | "reviews" | "faq";
@@ -151,8 +150,10 @@ export default function ContentSelector({ type, selectedItems = [], onSelect, la
     onSelect(newItems);
   };
 
-  // Match every text field (review text, company, position, tagline, answer...), not just the name.
-  const filteredItems = items.filter((item) => itemMatchesSearch(item, search));
+  const filteredItems = items.filter(item => {
+    const title = item.title || item.question || item.name || "";
+    return title.toLowerCase().includes(search.toLowerCase());
+  });
 
   if (loading) return <div className="flex items-center gap-2 text-xs text-slate-400 p-4"><Loader2 className="w-4 h-4 animate-spin" /> Loading available {type}...</div>;
 
