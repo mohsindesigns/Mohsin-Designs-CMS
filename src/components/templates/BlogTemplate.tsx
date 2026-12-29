@@ -154,7 +154,7 @@ export default function BlogTemplate({
     titleLine2: rawData.ctaBanner?.titleLine2 || "Together.",
     description: rawData.ctaBanner?.description || "Schedule a free 30-minute technical audit. We'll diagnose bottlenecks in your existing presence and map out a concrete blueprint for compounding growth.",
     ctaPrimary: resolveButton(rawData.ctaBanner?.ctaPrimary, "Book Strategy Session", "/contact-us"),
-    ctaSecondary: resolveButton(rawData.ctaBanner?.ctaSecondary, "Watch Showreel", "/gallery"),
+    ctaSecondary: resolveButton(rawData.ctaBanner?.ctaSecondary, "Watch Showreel", "/portfolio/"),
     portraitSrc: rawData.ctaBanner?.portraitSrc || "",
     portraitAlt: rawData.ctaBanner?.portraitAlt || "Mohsin Designs Lead Architect"
   };

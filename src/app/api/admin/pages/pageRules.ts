@@ -23,14 +23,6 @@ const ROOT_RESERVED = new Set([
 /** Built-in static routes (src/app/privacy, src/app/terms) win over the CMS catch-all route. */
 const STATIC_ROUTE_SLUGS = new Set(['privacy', 'terms']);
 
-/** next.config.ts permanently redirects these before any page is looked up. */
-const REDIRECTED_SLUGS: Record<string, string> = {
-  contact: 'contact-us',
-  about: 'about-us',
-  'privacy-policy': 'privacy',
-  'terms-of-service': 'terms',
-};
-
 /**
  * Dedicated routes that load their Page document by a fixed slug and always render one fixed
  * template. A page with that slug but another template would be shown with the wrong layout.
@@ -71,9 +63,6 @@ export function validatePageSlug(slug: string, template?: string): string | null
   }
   if (segs.length === 1 && STATIC_ROUTE_SLUGS.has(first)) {
     return `/${first}/ is a built-in page and cannot be replaced by a CMS page.`;
-  }
-  if (segs.length === 1 && REDIRECTED_SLUGS[first]) {
-    return `/${first}/ permanently redirects to /${REDIRECTED_SLUGS[first]}/ (see next.config.ts), so a page with this slug could never be shown. Use "${REDIRECTED_SLUGS[first]}" instead.`;
   }
   if (segs.length > 1 && OWNED_PREFIXES[first]) {
     return `URLs under /${first}/ are handled by ${OWNED_PREFIXES[first]}, so a CMS page with this slug would never be shown. Choose a slug outside /${first}/.`;

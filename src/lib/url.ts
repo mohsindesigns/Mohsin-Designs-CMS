@@ -1,4 +1,5 @@
 // Pure (client + server safe) URL helpers.
+import { mapOldPath } from "./removedPaths";
 //
 // next.config has `trailingSlash: true`, so every page URL is canonically
 // "/about-us/". Hrefs written without the slash still work, but only after a
@@ -18,7 +19,10 @@ const SKIP_PREFIXES = ["/api/", "/_next/", "/cdn-images/"];
 function slashPath(pathAndRest: string): string {
   const m = pathAndRest.match(/^([^?#]*)(.*)$/);
   if (!m) return pathAndRest;
-  const [, path, rest] = m;
+  const [, rawPath, rest] = m;
+  // Old addresses that were removed point at their real page (see removedPaths.ts).
+  const path = rawPath ? mapOldPath(rawPath) : rawPath;
+  if (path !== rawPath) return `${path}${rest}`;
   if (!path || path.endsWith("/")) return pathAndRest;
   if (SKIP_PREFIXES.some((p) => path.startsWith(p))) return pathAndRest;
   // A dot in the last segment means a file (llms.txt, sitemap.xml, logo.png).
