@@ -120,18 +120,18 @@ function reviewRowsUseSamples(list: any[]): boolean {
 }
 
 const DEFAULT_SERVICE_HUBS = [
-   { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/locations" },
-   { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/locations" },
-   { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/locations" },
-   { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/locations" },
-   { id: "fr", name: "France", focus: "Branding & Strategy", timezone: "CET", link: "/locations" },
-   { id: "es", name: "Spain", focus: "Frontend Development", timezone: "CET", link: "/locations" },
-   { id: "it", name: "Italy", focus: "Creative Design", timezone: "CET", link: "/locations" },
-   { id: "at", name: "Austria", focus: "Mobile Apps & API", timezone: "CET", link: "/locations" },
-   { id: "be", name: "Belgium", focus: "Digital Platforms", timezone: "CET", link: "/locations" },
-   { id: "br", name: "Brazil", focus: "Latin America Hub", timezone: "BRT", link: "/locations" },
-   { id: "bh", name: "Bahrain", focus: "MENA Regional Hub", timezone: "AST", link: "/locations" },
-   { id: "au", name: "Australia", focus: "APAC Delivery", timezone: "AEST", link: "/locations" }
+   { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/location/" },
+   { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/location/" },
+   { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/location/" },
+   { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/location/" },
+   { id: "fr", name: "France", focus: "Branding & Strategy", timezone: "CET", link: "/location/" },
+   { id: "es", name: "Spain", focus: "Frontend Development", timezone: "CET", link: "/location/" },
+   { id: "it", name: "Italy", focus: "Creative Design", timezone: "CET", link: "/location/" },
+   { id: "at", name: "Austria", focus: "Mobile Apps & API", timezone: "CET", link: "/location/" },
+   { id: "be", name: "Belgium", focus: "Digital Platforms", timezone: "CET", link: "/location/" },
+   { id: "br", name: "Brazil", focus: "Latin America Hub", timezone: "BRT", link: "/location/" },
+   { id: "bh", name: "Bahrain", focus: "MENA Regional Hub", timezone: "AST", link: "/location/" },
+   { id: "au", name: "Australia", focus: "APAC Delivery", timezone: "AEST", link: "/location/" }
 ];
 
 const DEFAULT_HERO_MARQUEE = ["Roofing", "Siding", "Windows", "Decks"];
@@ -1312,7 +1312,7 @@ export default function HomeEditor({ pageId, data, setData, aboutClean = false }
                                  const currentHubs = Array.isArray(data.serviceArea?.hubs)
                                     ? data.serviceArea.hubs
                                     : fallbackHubs;
-                                 const newHub = { id: `hub-${Date.now()}`, name: "California, USA", focus: "Innovation Hub", timezone: "PST", link: "/locations" };
+                                 const newHub = { id: `hub-${Date.now()}`, name: "California, USA", focus: "Innovation Hub", timezone: "PST", link: "/location/" };
                                  updateSection("serviceArea", "hubs", [...currentHubs, newHub]);
                               }}
                               className={UI.buttonAdd}

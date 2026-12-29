@@ -38,7 +38,7 @@ const DEFAULT_BLOG_DATA = {
     titleLine2: "Together.",
     description: "Schedule a free 30-minute technical audit. We'll diagnose bottlenecks in your existing presence and map out a concrete blueprint for compounding growth.",
     ctaPrimary: { label: "Book Strategy Session", href: "/contact-us" },
-    ctaSecondary: { label: "Watch Showreel", href: "/gallery" },
+    ctaSecondary: { label: "Watch Showreel", href: "/portfolio/" },
     portraitSrc: "", // /founder.png does not exist in /public
     portraitAlt: "Mohsin Designs Lead Architect"
   },
@@ -64,7 +64,7 @@ const DEFAULT_BLOG_DATA = {
     titleLine2: "Together.",
     description: "Schedule a free 30-minute technical audit. We'll diagnose bottlenecks in your existing presence and map out a concrete blueprint for compounding growth.",
     ctaPrimary: { label: "Book Strategy Session", href: "/contact-us" },
-    ctaSecondary: { label: "Watch Showreel", href: "/gallery" },
+    ctaSecondary: { label: "Watch Showreel", href: "/portfolio/" },
     portraitSrc: "", // /founder.png does not exist in /public
     portraitAlt: "Mohsin Designs Lead Architect"
   }
@@ -546,7 +546,7 @@ export default function BlogEditor({ pageId, data, setData, seo, setSeo }: { pag
                         }
                       }))}
                       className="w-full border border-[#8c8f94] px-2 py-1 text-xs rounded-[3px] font-mono text-[11px]"
-                      placeholder="/gallery"
+                      placeholder="/portfolio/"
                     />
                   </div>
                 </div>
@@ -872,7 +872,7 @@ export default function BlogEditor({ pageId, data, setData, seo, setSeo }: { pag
                       }
                     }))}
                     className="w-full border border-[#8c8f94] px-2 py-1 text-xs rounded-[3px] font-mono text-[11px]"
-                    placeholder="/gallery"
+                    placeholder="/portfolio/"
                   />
                 </div>
               </div>

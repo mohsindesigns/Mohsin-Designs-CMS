@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "@/components/ui/Link";
 import ImageField from "@/components/admin/ImageField";
 import { adminApiUrl } from "@/lib/adminApi";
+import { itemMatchesSearch } from "@/lib/adminItemSearch";
 import dynamic from "next/dynamic";
 const RichTextEditor = dynamic(() => import("@/components/admin/RichTextEditor"), { 
   ssr: false,
@@ -17,6 +18,7 @@ export default function ReviewsAdminPage() {
   const [testimonials, setTestimonials] = useState<any[]>([]);
   const [isEditing, setIsEditing] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
   const [toast, setToast] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
 
   // Form State
@@ -96,6 +98,12 @@ export default function ReviewsAdminPage() {
     setIsEditing(idx);
     setForm(testimonials[idx]);
   };
+
+  // Search every field of a review (name, position, company, review text, rating...), keeping the
+  // original index so Edit/Trash still act on the right review.
+  const visibleReviews = testimonials
+    .map((test, idx) => ({ test, idx }))
+    .filter(({ test }) => itemMatchesSearch(test, search));
 
   if (!data) return <div className="flex h-screen items-center justify-center text-[#646970] font-serif">Loading...</div>;
 
@@ -185,6 +193,20 @@ export default function ReviewsAdminPage() {
            </div>
         </div>
       ) : (
+        <>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[13px] text-[#646970]">
+            {search.trim() ? `${visibleReviews.length} of ${testimonials.length} items` : `${testimonials.length} items`}
+          </span>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search reviews"
+            aria-label="Search reviews"
+            className="w-64 border border-[#8c8f94] px-2 py-1 text-[13px] rounded-[3px] focus:border-[#2271b1] outline-none"
+          />
+        </div>
         <div className="bg-white border border-[#c3c4c7] rounded-sm shadow-sm overflow-hidden">
            <table className="w-full text-left border-collapse">
               <thead>
@@ -197,7 +219,10 @@ export default function ReviewsAdminPage() {
                  </tr>
               </thead>
               <tbody className="text-[13px] text-[#2c3338]">
-                 {testimonials.map((test, idx) => (
+                 {visibleReviews.length === 0 && (
+                    <tr><td colSpan={5} className="py-6 px-3 text-center text-[#646970]">{search.trim() ? "No reviews match your search." : "No reviews yet."}</td></tr>
+                 )}
+                 {visibleReviews.map(({ test, idx }) => (
                     <tr key={idx} className={`border-b border-[#f0f0f1] group ${idx % 2 === 0 ? "bg-[#f9f9f9]" : "bg-white"} hover:bg-[#f0f0f1]`}>
                        <td className="py-4 px-3 align-top"><input type="checkbox" className="w-4 h-4 border-[#8c8f94] rounded-[3px]" /></td>
                        <td className="py-4 px-3 align-top">
@@ -226,6 +251,7 @@ export default function ReviewsAdminPage() {
               </tbody>
            </table>
         </div>
+        </>
       )}
     </div>
   );

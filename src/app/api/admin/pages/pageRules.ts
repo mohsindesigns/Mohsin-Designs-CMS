@@ -36,9 +36,7 @@ const REDIRECTED_SLUGS: Record<string, string> = {
  * template. A page with that slug but another template would be shown with the wrong layout.
  */
 const DEDICATED_SLUG_TEMPLATES: Record<string, string[]> = {
-  gallery: ['gallery'],
   location: ['location', 'locations'],
-  locations: ['location', 'locations'],
   blog: ['blog'],
   blogs: ['blog'],
   portfolio: ['portfolio'],

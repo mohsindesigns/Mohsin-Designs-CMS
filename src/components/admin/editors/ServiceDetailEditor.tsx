@@ -2443,12 +2443,12 @@ export default function ServiceDetailEditor({ pageId, data, setData, seo, setSeo
                         const currentHubs = (Array.isArray(data.serviceArea?.hubs) && data.serviceArea.hubs.length > 0)
                           ? data.serviceArea.hubs
                           : [
-                            { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/locations" },
-                            { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/locations" },
-                            { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/locations" },
-                            { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/locations" }
+                            { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/location/" },
+                            { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/location/" },
+                            { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/location/" },
+                            { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/location/" }
                           ];
-                        const newHub = { id: `hub-${Date.now()}`, name: "California, USA", focus: "Regional Hub", timezone: "PST", link: "/locations" };
+                        const newHub = { id: `hub-${Date.now()}`, name: "California, USA", focus: "Regional Hub", timezone: "PST", link: "/location/" };
                         updateSection("serviceArea", "hubs", [...currentHubs, newHub]);
                       }}
                       className={UI.buttonAdd}
@@ -2461,19 +2461,19 @@ export default function ServiceDetailEditor({ pageId, data, setData, seo, setSeo
                     {((Array.isArray(data.serviceArea?.hubs) && data.serviceArea.hubs.length > 0)
                       ? data.serviceArea.hubs
                       : [
-                        { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/locations" },
-                        { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/locations" },
-                        { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/locations" },
-                        { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/locations" }
+                        { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/location/" },
+                        { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/location/" },
+                        { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/location/" },
+                        { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/location/" }
                       ]
                     ).map((hub: any, hIdx: number) => {
                       const currentHubs = (Array.isArray(data.serviceArea?.hubs) && data.serviceArea.hubs.length > 0)
                         ? data.serviceArea.hubs
                         : [
-                          { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/locations" },
-                          { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/locations" },
-                          { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/locations" },
-                          { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/locations" }
+                          { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/location/" },
+                          { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/location/" },
+                          { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/location/" },
+                          { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/location/" }
                         ];
                       const geo = resolveCountryLocation(hub.name);
 

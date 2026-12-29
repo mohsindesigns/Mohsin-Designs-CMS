@@ -283,7 +283,7 @@ export default function LocationTemplate({ pageData }: { pageData?: any; params?
     titleHighlight: locationData.hero?.titleHighlight || "Global Markets.",
     description: locationData.hero?.description || "Empowering high-growth businesses and enterprise brands with bespoke web architecture, technical SEO, and conversion science tailored for local dominance.",
     ctaPrimaryText: locationData.hero?.ctaPrimaryText || "EXPLORE OUR WORK",
-    ctaPrimaryHref: safeHref(locationData.hero?.ctaPrimaryHref, "/gallery"),
+    ctaPrimaryHref: safeHref(locationData.hero?.ctaPrimaryHref, "/portfolio/"),
     ctaSecondaryText: locationData.hero?.ctaSecondaryText || "GET FREE STRATEGY",
     ctaSecondaryHref: safeHref(locationData.hero?.ctaSecondaryHref, "/contact-us"),
     bgLight: extractImg(locationData.hero?.bgLight, "/locationhero.png"),
@@ -455,7 +455,7 @@ export default function LocationTemplate({ pageData }: { pageData?: any; params?
     ctaPrimaryText: locationData.ctaBanner?.ctaPrimaryText || "BOOK STRATEGY SESSION",
     ctaPrimaryHref: safeHref(locationData.ctaBanner?.ctaPrimaryHref, "/contact-us"),
     ctaSecondaryText: locationData.ctaBanner?.ctaSecondaryText || "EXPLORE SHOWREEL",
-    ctaSecondaryHref: safeHref(locationData.ctaBanner?.ctaSecondaryHref, "/gallery"),
+    ctaSecondaryHref: safeHref(locationData.ctaBanner?.ctaSecondaryHref, "/portfolio/"),
     portraitSrc: extractImg(locationData.ctaBanner?.portraitSrc, ""),
     portraitAlt: locationData.ctaBanner?.portraitAlt || "Founder & Lead Architect"
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import { currentHref } from "@/lib/removedPaths";
 import CtaButton from "@/components/ui/CtaButton";
 import { withTrailingSlash } from "@/lib/url";
 import { motion, AnimatePresence } from "framer-motion";
@@ -32,22 +33,22 @@ export default function ServiceArea({ data: overrideData }: { data?: any }) {
   const titleHighlight = serviceArea.titleHighlight || "Worldwide";
   const description = serviceArea.description || "With distributed engineering hubs and round-the-clock availability, we partner with industry leaders across North America, Europe, the Middle East, and Asia-Pacific.";
   const ctaText = serviceArea.ctaText || "Schedule Global Consultation";
-  const ctaHref = serviceArea.ctaHref || serviceArea.ctaLink || "#contact-form";
+  const ctaHref = currentHref(serviceArea.ctaHref || serviceArea.ctaLink || "#contact-form");
 
   // Auto-enrich hubs with geocoded coordinates & timezone if missing
   const rawHubs: any[] = Array.isArray(serviceArea.hubs) ? serviceArea.hubs : [
-    { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/locations" },
-    { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/locations" },
-    { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/locations" },
-    { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/locations" },
-    { id: "fr", name: "France", focus: "Branding & Strategy", timezone: "CET", link: "/locations" },
-    { id: "es", name: "Spain", focus: "Frontend Development", timezone: "CET", link: "/locations" },
-    { id: "it", name: "Italy", focus: "Creative Design", timezone: "CET", link: "/locations" },
-    { id: "at", name: "Austria", focus: "Mobile Apps & API", timezone: "CET", link: "/locations" },
-    { id: "be", name: "Belgium", focus: "Digital Platforms", timezone: "CET", link: "/locations" },
-    { id: "br", name: "Brazil", focus: "Latin America Hub", timezone: "BRT", link: "/locations" },
-    { id: "bh", name: "Bahrain", focus: "MENA Regional Hub", timezone: "AST", link: "/locations" },
-    { id: "au", name: "Australia", focus: "APAC Delivery", timezone: "AEST", link: "/locations" }
+    { id: "us", name: "United States", focus: "Architecture & Design", timezone: "EST / PST", link: "/location/" },
+    { id: "ca", name: "Canada", focus: "Cloud & Security", timezone: "EST", link: "/location/" },
+    { id: "uk", name: "United Kingdom", focus: "Fintech & Enterprise UI", timezone: "GMT", link: "/location/" },
+    { id: "de", name: "Germany", focus: "High Performance Web", timezone: "CET", link: "/location/" },
+    { id: "fr", name: "France", focus: "Branding & Strategy", timezone: "CET", link: "/location/" },
+    { id: "es", name: "Spain", focus: "Frontend Development", timezone: "CET", link: "/location/" },
+    { id: "it", name: "Italy", focus: "Creative Design", timezone: "CET", link: "/location/" },
+    { id: "at", name: "Austria", focus: "Mobile Apps & API", timezone: "CET", link: "/location/" },
+    { id: "be", name: "Belgium", focus: "Digital Platforms", timezone: "CET", link: "/location/" },
+    { id: "br", name: "Brazil", focus: "Latin America Hub", timezone: "BRT", link: "/location/" },
+    { id: "bh", name: "Bahrain", focus: "MENA Regional Hub", timezone: "AST", link: "/location/" },
+    { id: "au", name: "Australia", focus: "APAC Delivery", timezone: "AEST", link: "/location/" }
   ];
 
   const hubs = rawHubs
@@ -61,7 +62,7 @@ export default function ServiceArea({ data: overrideData }: { data?: any }) {
         focus: hub.focus || "Global Partner Delivery",
         timezone: hub.timezone || resolved.timezone || "UTC",
         // Fall back to the general locations page so a chip is never a dead click
-        link: hub.link || hub.href || hub.url || "/locations",
+        link: currentHref(hub.link || hub.href || hub.url || "/location/"),
         lat: hub.lat || dbData?.lat || resolved.lat || 20,
         lng: hub.lng || dbData?.lng || resolved.lng || 0,
       };

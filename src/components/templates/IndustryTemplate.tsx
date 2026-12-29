@@ -401,7 +401,7 @@ export default function IndustryTemplate({ pageData, params }: { pageData?: any;
     ctaPrimaryText: industryData.ctaBanner?.ctaPrimaryText !== undefined ? industryData.ctaBanner.ctaPrimaryText : "Book Strategy Session",
     ctaPrimaryHref: safeLink(industryData.ctaBanner?.ctaPrimaryHref, formHref),
     ctaSecondaryText: industryData.ctaBanner?.ctaSecondaryText !== undefined ? industryData.ctaBanner.ctaSecondaryText : "Explore Our Work",
-    ctaSecondaryHref: safeLink(industryData.ctaBanner?.ctaSecondaryHref, "/gallery"),
+    ctaSecondaryHref: safeLink(industryData.ctaBanner?.ctaSecondaryHref, "/portfolio/"),
     portraitSrc: industryData.ctaBanner?.portraitSrc || "/founder_portrait_nobg.png",
     portraitAlt: industryData.ctaBanner?.portraitAlt || "Mohsin Lead Architect"
   };

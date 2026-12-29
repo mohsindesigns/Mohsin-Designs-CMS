@@ -1,5 +1,6 @@
 "use client";
 
+import { currentHref } from "@/lib/removedPaths";
 import { withTrailingSlash } from "@/lib/url";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -378,7 +379,7 @@ export default function Navbar() {
 
                             {menu.ctaLabel && menu.ctaHref && (
                               <Link
-                                href={menu.ctaHref}
+                                href={currentHref(menu.ctaHref)}
                                 onClick={handleLinkClick}
                                 className="group/all mt-5 inline-flex items-center gap-2.5"
                               >

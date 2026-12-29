@@ -26,7 +26,8 @@ const BLOG_PAGE_SLUGS = ['blogs', '/blogs', 'blog', '/blog'];
 const loadBlogPageDoc = cache(async (): Promise<any | null> => {
   await connectToDatabase();
   const doc = (await Page.findOne({ slug: { $in: BLOG_PAGE_SLUGS }, isTrashed: { $ne: true } }).lean()) as any;
-  if (!doc) return null;
+  // Only pages that are in Admin > Pages exist on the site.
+  if (!doc) notFound();
   if (doc.status && doc.status !== 'published') {
     const session = await getAuthSession();
     if (!session) notFound();

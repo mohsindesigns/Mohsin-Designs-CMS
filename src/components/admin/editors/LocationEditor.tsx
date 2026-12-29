@@ -31,7 +31,7 @@ const DEFAULT_LOCATION_DATA = {
     titleHighlight: "Global Markets.",
     description: "Empowering high-growth businesses and enterprise brands with bespoke web architecture, technical SEO, and conversion science tailored for local dominance.",
     ctaPrimaryText: "EXPLORE OUR WORK",
-    ctaPrimaryHref: "/gallery",
+    ctaPrimaryHref: "/portfolio/",
     ctaSecondaryText: "GET FREE STRATEGY",
     ctaSecondaryHref: "/contact-us",
     bgLight: "/locationhero.png",
@@ -131,7 +131,7 @@ const DEFAULT_LOCATION_DATA = {
     ctaPrimaryText: "BOOK STRATEGY SESSION",
     ctaPrimaryHref: "/contact-us",
     ctaSecondaryText: "EXPLORE SHOWREEL",
-    ctaSecondaryHref: "/gallery",
+    ctaSecondaryHref: "/portfolio/",
     portraitSrc: "",
     portraitAlt: "Founder & Lead Architect"
   }
@@ -535,7 +535,7 @@ export default function LocationEditor({
                         value={loc.hero?.ctaPrimaryHref || ""}
                         onChange={(e) => updateNested("hero", "ctaPrimaryHref", e.target.value)}
                         className={UI.input}
-                        placeholder="/gallery"
+                        placeholder="/portfolio/"
                       />
                     </div>
                   </div>
@@ -1452,7 +1452,7 @@ export default function LocationEditor({
                         value={loc.ctaBanner?.ctaSecondaryHref || ""}
                         onChange={(e) => updateNested("ctaBanner", "ctaSecondaryHref", e.target.value)}
                         className={UI.input}
-                        placeholder="/gallery"
+                        placeholder="/portfolio/"
                       />
                     </div>
                   </div>

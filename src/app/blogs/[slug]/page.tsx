@@ -181,7 +181,7 @@ export default async function BlogPostPage({ params }: Props) {
     },
     ctaSecondary: {
       label: dCta.ctaSecondary?.label || iCta.ctaSecondary?.label || "Watch Showreel",
-      href: dCta.ctaSecondary?.href || iCta.ctaSecondary?.href || "/gallery"
+      href: dCta.ctaSecondary?.href || iCta.ctaSecondary?.href || "/portfolio/"
     },
     portraitSrc: dCta.portraitSrc || iCta.portraitSrc || "",
     portraitAlt: dCta.portraitAlt || iCta.portraitAlt || "Mohsin Designs Lead Architect"

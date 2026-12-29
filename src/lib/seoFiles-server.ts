@@ -173,8 +173,6 @@ export async function collectLlmsLinks(config: Pick<LlmsConfig, "includeNoindex"
     if (!indexable(p.seo)) continue;
     let slug = cleanSlug(p.slug);
     if (fixedPaths.has(slug.toLowerCase())) continue;
-    // /location/ and /locations/ render the same hub; /locations/ is its canonical address.
-    if (slug === "location") slug = "locations";
     const link = { title: plainText(p.title) || slug, url: abs(`/${slug}/`), description: firstText(p.seo?.metaDescription, p.seo?.ogDescription) };
     if (p.template === "industry") links.industries.push(link);
     else if (p.template === "service-detail") serviceDetailPages.push(link);
